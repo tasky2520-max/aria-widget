@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARIA - Asistente Inmobiliaria IA</title>
+<style>
+  /* ========================================
+     ARIA CHATBOT WIDGET - INMOBILIARIA IA
+     Copia este CSS en tu web o usa el embed
+  ======================================== */
+  
+  :root {
+    --aria-primary: #1a1a2e;
+    --aria-accent: #6c63ff;
+    --aria-accent-light: #8b84ff;
+    --aria-gold: #f5c842;
+    --aria-bg: #ffffff;
+    --aria-msg-bg: #f0f0f8;
+    --aria-text: #2d2d2d;
+    --aria-text-light: #888;
+    --aria-shadow: 0 8px 40px rgba(108, 99, 255, 0.25);
+    --aria-radius: 20px;
+  }
+
+  /* BOTÓN FLOTANTE */
+  #aria-toggle {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--aria-primary) 0%, var(--aria-accent) 100%);
+    border: none;
+    cursor: pointer;
+    box-shadow: var(--aria-shadow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    z-index: 9998;
+    outline: none;
+  }
+
+  #aria-toggle:hover {
+    transform: scale(1.1);
+    box-shadow: 0 12px 50px rgba(108, 99, 255, 0.4);
+  }
+
+  #aria-toggle .aria-icon-chat,
+  #aria-toggle .aria-icon-close {
+    width: 28px;
+    height: 28px;
+    fill: white;
+    transition: all 0.3s ease;
+    position: absolute;
+  }
+
+  #aria-toggle .aria-icon-close {
+    opacity: 0;
+    transform: rotate(-90deg);
+  }
+
+  #aria-toggle.open .aria-icon-chat {
+    opacity: 0;
+    transform: rotate(90deg);
+  }
+
+  #aria-toggle.open .aria-icon-close {
+    opacity: 1;
+    transform: rotate(0deg);
+  }
+
+  /* BADGE NOTIFICACIÓN */
+  #aria-badge {
+    position: fixed;
+    bottom: 82px;
+    right: 28px;
+    background: #ff4757;
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: 'Segoe UI', sans-serif;
+    padding: 6px 12px;
+    border-radius: 20px;
+    box-shadow: 0 4px 15px rgba(255, 71, 87, 0.4);
+    z-index: 9997;
+    animation: aria-bounce 2s infinite;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  @keyframes aria-bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
+
+  /* VENTANA CHAT */
+  #aria-window {
+    position: fixed;
+    bottom: 110px;
+    right: 28px;
+    width: 380px;
+    max-width: calc(100vw - 40px);
+    height: 560px;
+    max-height: calc(100vh - 150px);
+    background: var(--aria-bg);
+    border-radius: var(--aria-radius);
+    box-shadow: var(--aria-shadow);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 9999;
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transform: scale(0.8) translateY(20px);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  #aria-window.open {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  /* HEADER */
+  #aria-header {
+    background: linear-gradient(135deg, var(--aria-primary) 0%, #2d2b55 100%);
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .aria-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--aria-accent) 0%, var(--aria-accent-light) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  .aria-online-dot {
+    width: 12px;
+    height: 12px;
+    background: #2ed573;
+    border-radius: 50%;
+    border: 2px solid var(--aria-primary);
+    position: absolute;
+    bottom: 1px;
+    right: 1px;
+  }
+
+  .aria-header-info h3 {
+    color: white;
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    font-family: 'Segoe UI', sans-serif;
+  }
+
+  .aria-header-info p {
+    color: rgba(255,255,255,0.7);
+    margin: 2px 0 0;
+    font-size: 12px;
+    font-family: 'Segoe UI', sans-serif;
+  }
+
+  .aria-powered {
+    margin-left: auto;
+    background: rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.7);
+    font-size: 10px;
+    font-family: 'Segoe UI', sans-serif;
+    padding: 4px 8px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+
+  /* QUICK REPLIES */
+  #aria-quick-replies {
+    background: #fafafa;
+    border-bottom: 1px solid #f0f0f0;
+    padding: 10px 14px;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex-shrink: 0;
+  }
+
+  #aria-quick-replies::-webkit-scrollbar { display: none; }
+
+  .aria-quick-btn {
+    background: white;
+    border: 1.5px solid #e0e0f8;
+    color: var(--aria-accent);
+    font-size: 12px;
+    font-family: 'Segoe UI', sans-serif;
+    font-weight: 500;
+    padding: 6px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+  }
+
+  .aria-quick-btn:hover {
+    background: var(--aria-accent);
+    color: white;
+    border-color: var(--aria-accent);
+  }
+
+  /* ÁREA MENSAJES */
+  #aria-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: #fafbff;
+  }
+
+  #aria-messages::-webkit-scrollbar { width: 4px; }
+  #aria-messages::-webkit-scrollbar-track { background: transparent; }
+  #aria-messages::-webkit-scrollbar-thumb { background: #ddd; border-radius: 2px; }
+
+  .aria-msg {
+    display: flex;
+    gap: 8px;
+    animation: aria-msg-in 0.3s ease;
+    max-width: 88%;
+  }
+
+  @keyframes aria-msg-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .aria-msg.bot { align-self: flex-start; }
+  .aria-msg.user { align-self: flex-end; flex-direction: row-reverse; }
+
+  .aria-msg-avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--aria-accent) 0%, var(--aria-accent-light) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+    align-self: flex-end;
+  }
+
+  .aria-msg-bubble {
+    padding: 10px 14px;
+    border-radius: 18px;
+    font-family: 'Segoe UI', sans-serif;
+    font-size: 13.5px;
+    line-height: 1.5;
+    max-width: 100%;
+  }
+
+  .aria-msg.bot .aria-msg-bubble {
+    background: white;
+    color: var(--aria-text);
+    border-bottom-left-radius: 4px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+
+  .aria-msg.user .aria-msg-bubble {
+    background: linear-gradient(135deg, var(--aria-accent) 0%, var(--aria-accent-light) 100%);
+    color: white;
+    border-bottom-right-radius: 4px;
+  }
+
+  .aria-msg-time {
+    font-size: 10px;
+    color: var(--aria-text-light);
+    margin-top: 4px;
+    padding: 0 4px;
+    align-self: flex-end;
+  }
+
+  /* TYPING INDICATOR */
+  .aria-typing {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 12px 16px;
+    background: white;
+    border-radius: 18px;
+    border-bottom-left-radius: 4px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    width: fit-content;
+  }
+
+  .aria-typing span {
+    width: 7px;
+    height: 7px;
+    background: var(--aria-accent);
+    border-radius: 50%;
+    animation: aria-typing 1.4s infinite;
+  }
+
+  .aria-typing span:nth-child(2) { animation-delay: 0.2s; }
+  .aria-typing span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes aria-typing {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+    30% { transform: translateY(-6px); opacity: 1; }
+  }
+
+  /* ÁREA CAPTURA DATOS */
+  #aria-capture-form {
+    background: white;
+    border: 1.5px solid #e8e8f8;
+    border-radius: 14px;
+    padding: 14px;
+    margin: 4px 0;
+    display: none;
+  }
+
+  #aria-capture-form.visible { display: block; }
+  #aria-capture-form p { font-size: 12px; color: #666; margin: 0 0 10px; font-family: 'Segoe UI', sans-serif; }
+  #aria-capture-form input {
+    width: 100%;
+    border: 1px solid #e0e0f0;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 13px;
+    margin-bottom: 8px;
+    font-family: 'Segoe UI', sans-serif;
+    outline: none;
+    box-sizing: border-box;
+    transition: border-color 0.2s;
+  }
+  #aria-capture-form input:focus { border-color: var(--aria-accent); }
+  #aria-capture-form button {
+    width: 100%;
+    background: var(--aria-accent);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'Segoe UI', sans-serif;
+    transition: background 0.2s;
+  }
+  #aria-capture-form button:hover { background: var(--aria-primary); }
+
+  /* INPUT AREA */
+  #aria-input-area {
+    padding: 14px 16px;
+    background: white;
+    border-top: 1px solid #f0f0f8;
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    flex-shrink: 0;
+  }
+
+  #aria-input {
+    flex: 1;
+    border: 1.5px solid #e8e8f8;
+    border-radius: 24px;
+    padding: 10px 16px;
+    font-size: 13.5px;
+    font-family: 'Segoe UI', sans-serif;
+    outline: none;
+    resize: none;
+    max-height: 100px;
+    line-height: 1.4;
+    transition: border-color 0.2s;
+    background: #fafbff;
+  }
+
+  #aria-input:focus { border-color: var(--aria-accent); background: white; }
+  #aria-input::placeholder { color: #bbb; }
+
+  #aria-send {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--aria-accent) 0%, var(--aria-accent-light) 100%);
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+  }
+
+  #aria-send:hover { transform: scale(1.1); }
+  #aria-send svg { fill: white; width: 18px; height: 18px; }
+
+  /* FOOTER */
+  #aria-footer {
+    text-align: center;
+    padding: 6px;
+    font-size: 10px;
+    color: #ccc;
+    font-family: 'Segoe UI', sans-serif;
+    background: white;
+    border-top: 1px solid #f5f5f5;
+    flex-shrink: 0;
+  }
+
+  /* MOBILE */
+  @media (max-width: 480px) {
+    #aria-window {
+      bottom: 0;
+      right: 0;
+      width: 100vw;
+      height: 100dvh;
+      max-height: 100dvh;
+      border-radius: 0;
+    }
+    #aria-toggle { bottom: 20px; right: 20px; }
+    #aria-badge { bottom: 94px; right: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ==========================================
+     ARIA CHATBOT WIDGET
+     Configura las variables en ARIA_CONFIG
+     antes de publicar
+=========================================== -->
+
+<!-- BADGE NOTIFICACIÓN -->
+<div id="aria-badge" onclick="ariaOpen()">💬 ¿Buscas piso? Te ayudo ahora</div>
+
+<!-- BOTÓN FLOTANTE -->
+<button id="aria-toggle" onclick="ariaToggle()" aria-label="Abrir chat">
+  <svg class="aria-icon-chat" viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+  <svg class="aria-icon-close" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+</button>
+
+<!-- VENTANA CHAT -->
+<div id="aria-window" role="dialog" aria-label="Chat ARIA Asistente Inmobiliaria">
+  
+  <!-- HEADER -->
+  <div id="aria-header">
+    <div class="aria-avatar">
+      🏠
+      <div class="aria-online-dot"></div>
+    </div>
+    <div class="aria-header-info">
+      <h3>ARIA</h3>
+      <p>Asistente Inmobiliaria · En línea</p>
+    </div>
+    <div class="aria-powered">IA</div>
+  </div>
+
+  <!-- QUICK REPLIES -->
+  <div id="aria-quick-replies">
+    <button class="aria-quick-btn" onclick="ariaSend('Busco piso para comprar')">🏠 Comprar piso</button>
+    <button class="aria-quick-btn" onclick="ariaSend('Quiero ver precios')">💰 Ver precios</button>
+    <button class="aria-quick-btn" onclick="ariaSend('Quiero agendar una visita')">📅 Agendar visita</button>
+    <button class="aria-quick-btn" onclick="ariaSend('¿Qué zonas tenéis?')">📍 Zonas</button>
+  </div>
+
+  <!-- MENSAJES -->
+  <div id="aria-messages">
+    <!-- Mensaje inicial cargado por JS -->
+  </div>
+
+  <!-- FORMULARIO CAPTURA (se muestra cuando la IA pide datos) -->
+  <div id="aria-capture-form">
+    <p>Para darte la mejor atención, necesito algunos datos:</p>
+    <input type="text" id="cap-nombre" placeholder="Tu nombre" />
+    <input type="tel" id="cap-telefono" placeholder="Tu teléfono" />
+    <input type="email" id="cap-email" placeholder="Tu email" />
+    <button onclick="ariaSubmitCapture()">Continuar →</button>
+  </div>
+
+  <!-- INPUT -->
+  <div id="aria-input-area">
+    <textarea id="aria-input" placeholder="Escribe tu mensaje..." rows="1" onkeydown="ariaHandleKey(event)"></textarea>
+    <button id="aria-send" onclick="ariaHandleSend()" aria-label="Enviar">
+      <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+    </button>
+  </div>
+
+  <!-- FOOTER -->
+  <div id="aria-footer">Powered by ARIA · IA Inmobiliaria Premium</div>
+</div>
+
+<script>
+// ============================================
+// CONFIGURACIÓN — EDITA ESTOS VALORES
+// ============================================
+const ARIA_CONFIG = {
+  n8nWebhookUrl: 'https://tasky2520.app.n8n.cloud/webhook/chat',  // URL de tu n8n
+  bookVisitUrl: 'https://TU-N8N-URL/webhook/book-visit',
+  inmobiliariaNombre: 'Inmobiliaria Premium',
+  welcomeMessage: '¡Hola! 👋 Soy ARIA, tu asistente inmobiliaria. Estoy aquí para ayudarte a encontrar el hogar perfecto. ¿Qué tipo de propiedad estás buscando?',
+  badgeAutoOpen: 5000,   // ms para mostrar badge (5 seg)
+  badgeAutoHide: 15000,  // ms para ocultar badge (15 seg)
+};
+// ============================================
+
+let ariaSessionId = 'session_' + Math.random().toString(36).substr(2, 9) + '_' + Date.now();
+let ariaHistory = [];
+let ariaIsOpen = false;
+let ariaCapturedData = {};
+
+// Auto-mostrar badge
+setTimeout(() => {
+  const badge = document.getElementById('aria-badge');
+  if (badge) badge.style.display = 'block';
+}, ARIA_CONFIG.badgeAutoOpen);
+
+setTimeout(() => {
+  const badge = document.getElementById('aria-badge');
+  if (badge && !ariaIsOpen) badge.style.display = 'none';
+}, ARIA_CONFIG.badgeAutoHide);
+
+function ariaOpen() {
+  document.getElementById('aria-badge').style.display = 'none';
+  if (!ariaIsOpen) ariaToggle();
+}
+
+function ariaToggle() {
+  ariaIsOpen = !ariaIsOpen;
+  const win = document.getElementById('aria-window');
+  const btn = document.getElementById('aria-toggle');
+  const badge = document.getElementById('aria-badge');
+
+  if (ariaIsOpen) {
+    win.classList.add('open');
+    btn.classList.add('open');
+    badge.style.display = 'none';
+    if (ariaHistory.length === 0) {
+      setTimeout(() => ariaAddMessage(ARIA_CONFIG.welcomeMessage, 'bot'), 400);
+    }
+    setTimeout(() => document.getElementById('aria-input').focus(), 500);
+  } else {
+    win.classList.remove('open');
+    btn.classList.remove('open');
+  }
+}
+
+function ariaAddMessage(text, type) {
+  const msgs = document.getElementById('aria-messages');
+  const now = new Date();
+  const time = now.getHours() + ':' + String(now.getMinutes()).padStart(2,'0');
+
+  const msgDiv = document.createElement('div');
+  msgDiv.className = `aria-msg ${type}`;
+
+  if (type === 'bot') {
+    msgDiv.innerHTML = `
+      <div class="aria-msg-avatar">🏠</div>
+      <div>
+        <div class="aria-msg-bubble">${text.replace(/\n/g, '<br>')}</div>
+        <div class="aria-msg-time">${time}</div>
+      </div>`;
+  } else {
+    msgDiv.innerHTML = `
+      <div>
+        <div class="aria-msg-bubble">${text}</div>
+        <div class="aria-msg-time" style="text-align:right">${time}</div>
+      </div>`;
+  }
+
+  msgs.appendChild(msgDiv);
+  msgs.scrollTop = msgs.scrollHeight;
+  ariaHistory.push({ role: type === 'bot' ? 'assistant' : 'user', content: text });
+}
+
+function ariaShowTyping() {
+  const msgs = document.getElementById('aria-messages');
+  const div = document.createElement('div');
+  div.className = 'aria-msg bot';
+  div.id = 'aria-typing-indicator';
+  div.innerHTML = `
+    <div class="aria-msg-avatar">🏠</div>
+    <div class="aria-typing"><span></span><span></span><span></span></div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function ariaHideTyping() {
+  const el = document.getElementById('aria-typing-indicator');
+  if (el) el.remove();
+}
+
+async function ariaSend(text) {
+  const mensaje = text || document.getElementById('aria-input').value.trim();
+  if (!mensaje) return;
+
+  document.getElementById('aria-input').value = '';
+  ariaAddMessage(mensaje, 'user');
+  ariaShowTyping();
+
+  try {
+    const response = await fetch(ARIA_CONFIG.n8nWebhookUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        message: mensaje,
+        sessionId: ariaSessionId,
+        history: ariaHistory.slice(-10)
+      })
+    });
+
+    const data = await response.json();
+    ariaHideTyping();
+
+    if (data.success && data.message) {
+      ariaAddMessage(data.message, 'bot');
+
+      // Mostrar formulario si la intención es captura de datos
+      if (data.intent === 'CAPTURA_DATOS') {
+        setTimeout(() => {
+          document.getElementById('aria-capture-form').classList.add('visible');
+        }, 500);
+      }
+
+      // Mostrar interfaz de agendado
+      if (data.intent === 'AGENDAR_VISITA') {
+        setTimeout(() => ariaShowBookingForm(), 800);
+      }
+    } else {
+      ariaAddMessage('Lo siento, ha habido un problema. Por favor, llámanos directamente.', 'bot');
+    }
+  } catch (error) {
+    ariaHideTyping();
+    ariaAddMessage('No puedo conectar ahora mismo. Puedes llamarnos directamente para ayudarte.', 'bot');
+    console.error('ARIA Error:', error);
+  }
+}
+
+function ariaHandleSend() {
+  ariaSend();
+}
+
+function ariaHandleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    ariaSend();
+  }
+}
+
+function ariaSubmitCapture() {
+  const nombre = document.getElementById('cap-nombre').value.trim();
+  const telefono = document.getElementById('cap-telefono').value.trim();
+  const email = document.getElementById('cap-email').value.trim();
+
+  if (!nombre || !telefono) {
+    alert('Por favor, introduce al menos tu nombre y teléfono.');
+    return;
+  }
+
+  ariaCapturedData = { nombre, telefono, email };
+  document.getElementById('aria-capture-form').classList.remove('visible');
+  ariaAddMessage(`Perfecto ${nombre}! He guardado tus datos. En breve un agente te contactará. ¿Quieres que te mostremos propiedades disponibles en tu zona ahora mismo?`, 'bot');
+
+  // Guardar en n8n
+  fetch(ARIA_CONFIG.n8nWebhookUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      message: `[DATOS_CAPTURADOS] Nombre: ${nombre}, Teléfono: ${telefono}, Email: ${email}`,
+      sessionId: ariaSessionId,
+      history: ariaHistory.slice(-6)
+    })
+  }).catch(() => {});
+}
+
+function ariaShowBookingForm() {
+  // Mini-interfaz de agendado inline
+  const msgs = document.getElementById('aria-messages');
+  const today = new Date();
+  const options = [];
+  let count = 0;
+  
+  for (let i = 1; i <= 14 && count < 6; i++) {
+    const d = new Date(today);
+    d.setDate(today.getDate() + i);
+    const day = d.getDay();
+    if (day === 0) continue; // Domingo no
+    const dateStr = d.toISOString().split('T')[0];
+    const dayName = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'][day];
+    const dayNum = d.getDate();
+    const month = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'][d.getMonth()];
+    options.push(`<button onclick="ariaSelectDate('${dateStr}')" style="background:white;border:1.5px solid #e0e0f8;border-radius:10px;padding:8px 12px;cursor:pointer;font-size:12px;font-family:sans-serif;transition:all 0.2s;" onmouseover="this.style.background='#6c63ff';this.style.color='white';this.style.borderColor='#6c63ff';" onmouseout="this.style.background='white';this.style.color='#333';this.style.borderColor='#e0e0f8';">${dayName} ${dayNum} ${month}</button>`);
+    count++;
+  }
+
+  const bookDiv = document.createElement('div');
+  bookDiv.className = 'aria-msg bot';
+  bookDiv.id = 'aria-booking-dates';
+  bookDiv.innerHTML = `
+    <div class="aria-msg-avatar">🏠</div>
+    <div>
+      <div class="aria-msg-bubble">
+        <strong>📅 ¿Qué día prefieres para la visita?</strong><br>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">${options.join('')}</div>
+      </div>
+    </div>`;
+  msgs.appendChild(bookDiv);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function ariaSelectDate(dateStr) {
+  const el = document.getElementById('aria-booking-dates');
+  if (el) el.remove();
+  
+  const d = new Date(dateStr);
+  const dayNames = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+  const monthNames = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  const dateFormatted = `${dayNames[d.getDay()]} ${d.getDate()} de ${monthNames[d.getMonth()]}`;
+  
+  ariaAddMessage(`He seleccionado ${dateFormatted}`, 'user');
+
+  const horas = d.getDay() === 6 ? ['10:00','11:00','12:00','13:00'] : ['10:00','11:00','12:00','16:00','17:00','18:00'];
+  const msgs = document.getElementById('aria-messages');
+  const timeDiv = document.createElement('div');
+  timeDiv.className = 'aria-msg bot';
+  timeDiv.innerHTML = `
+    <div class="aria-msg-avatar">🏠</div>
+    <div>
+      <div class="aria-msg-bubble">
+        <strong>🕐 ¿A qué hora te viene mejor?</strong><br>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">
+          ${horas.map(h => `<button onclick="ariaBookVisit('${dateStr}','${h}')" style="background:white;border:1.5px solid #e0e0f8;border-radius:8px;padding:8px 16px;cursor:pointer;font-size:13px;font-weight:600;font-family:sans-serif;transition:all 0.2s;" onmouseover="this.style.background='#6c63ff';this.style.color='white';" onmouseout="this.style.background='white';this.style.color='#333';">${h}h</button>`).join('')}
+        </div>
+      </div>
+    </div>`;
+  msgs.appendChild(timeDiv);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+async function ariaBookVisit(fecha, hora) {
+  // Limpiar botones de hora
+  const btns = document.querySelectorAll('#aria-messages .aria-msg:last-child button');
+  btns.forEach(b => b.disabled = true);
+
+  ariaAddMessage(`Perfecto, el ${fecha} a las ${hora}h 👍`, 'user');
+  ariaShowTyping();
+
+  try {
+    const res = await fetch(ARIA_CONFIG.bookVisitUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        nombre: ariaCapturedData.nombre || 'Cliente',
+        email: ariaCapturedData.email || '',
+        telefono: ariaCapturedData.telefono || '',
+        fecha,
+        hora,
+        propiedad: 'Propiedad seleccionada',
+        sessionId: ariaSessionId
+      })
+    });
+
+    const data = await res.json();
+    ariaHideTyping();
+
+    if (data.success) {
+      ariaAddMessage(`✅ ¡Visita confirmada! Te llegará un email de confirmación con todos los detalles. ¡Nos vemos el ${fecha} a las ${hora}h! 🏠`, 'bot');
+    } else {
+      ariaAddMessage('Ha habido un problema al confirmar. Un agente te llamará para confirmarte la visita.', 'bot');
+    }
+  } catch (e) {
+    ariaHideTyping();
+    ariaAddMessage('No pude confirmar automáticamente, pero un agente te contactará muy pronto para cerrar la visita.', 'bot');
+  }
+}
+
+// Auto-resize textarea
+document.getElementById('aria-input').addEventListener('input', function() {
+  this.style.height = 'auto';
+  this.style.height = Math.min(this.scrollHeight, 100) + 'px';
+});
+</script>
+
+<!-- 
+==============================================
+INSTRUCCIONES DE INSTALACIÓN
+==============================================
+
+OPCIÓN 1: EMBED DIRECTO EN TU WEB
+Copia todo este archivo y pégalo antes del </body>
+o usa el snippet de abajo:
+
+<script>
+(function(){
+  var s = document.createElement('script');
+  s.src = 'https://TU-DOMINIO/aria-widget.js';
+  document.body.appendChild(s);
+})();
+</script>
+
+OPCIÓN 2: IFRAME
+<iframe 
+  src="https://TU-DOMINIO/aria-chat.html"
+  style="position:fixed;bottom:0;right:0;width:420px;height:620px;border:none;z-index:9999;"
+></iframe>
+
+ANTES DE PUBLICAR, EDITA EN ARIA_CONFIG:
+- n8nWebhookUrl: URL de tu webhook de n8n
+- bookVisitUrl: URL del webhook de visitas
+- inmobiliariaNombre: Nombre de tu inmobiliaria
+==============================================
+-->
+
+</body>
+</html>
